@@ -1,6 +1,5 @@
 # 🪪 Identity & Access Review Platform
 
-![Preview](docs/preview.svg)
 
 A defensive **identity governance** platform: who has access to what in
 your organisation, who approved it, and what looks wrong. Built for
