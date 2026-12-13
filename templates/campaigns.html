@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Access review campaigns</h2>
+<div class="card">
+<table><tr><th>Campaign</th><th>Scope</th><th>Due</th><th>Status</th><th>Approved</th><th>Revoked</th><th>Pending</th><th>Progress</th></tr>
+{% for c in campaigns %}
+<tr><td><a href="{{ url_for('campaign_detail', campaign_id=c.id) }}">{{ c.name }}</a></td>
+    <td>{{ c.scope }}</td><td>{{ c.due_date }}{% if c.overdue %} <span class="fail">OVERDUE</span>{% endif %}</td>
+    <td>{{ c.status }}</td><td>{{ c.approved }}</td><td>{{ c.revoked }}</td><td>{{ c.pending }}</td>
+    <td><div class="progress"><div style="width: {{ c.pct }}%"></div></div><span class="sub">{{ c.pct }}%</span></td></tr>
+{% else %}<tr><td colspan="8" class="sub">No campaigns yet.</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>Create campaign</h2>
+<p class="sub">Scope: <code>all</code>, <code>privileged</code>,
+<code>department:Finance</code> or <code>system:ERP Finance</code>.
+Review items are created for every active grant in scope; the default
+reviewer is each user's manager.</p>
+<form method="post">
+  <label>Name <input type="text" name="name" required placeholder="Q1 access review"></label>
+  <label>Scope <input type="text" name="scope" value="privileged"></label>
+  <label>Due date <input type="date" name="due_date" required></label>
+  <label>Reviewer (optional, overrides managers) <input type="text" name="reviewer"></label>
+  <button type="submit">Create campaign</button>
+</form></div>
+{% endblock %}

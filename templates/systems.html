@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Systems / applications</h2>
+<div class="card">
+<table><tr><th>System</th><th>Owner</th><th>Criticality</th><th>Active grants</th><th>Description</th></tr>
+{% for s in systems %}
+<tr><td><strong>{{ s.name }}</strong></td><td>{{ s.owner }}</td>
+    <td><span class="sev-{{ 'critical' if s.criticality=='critical' else 'high' if s.criticality=='high' else 'medium' if s.criticality=='medium' else 'low' }}">{{ s.criticality }}</span></td>
+    <td>{{ s.active_grants or 0 }} / {{ s.grant_count }}</td><td>{{ s.description }}</td></tr>
+{% else %}<tr><td colspan="5" class="sub">No systems yet.</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>Add system</h2>
+<form method="post">
+  <label>Name <input type="text" name="name" required></label>
+  <label>Owner <input type="text" name="owner"></label>
+  <label>Criticality <select name="criticality">{% for c in criticalities %}<option>{{ c }}</option>{% endfor %}</select></label>
+  <label>Description <input type="text" name="description"></label>
+  <button type="submit">Add system</button>
+</form></div>
+{% endblock %}

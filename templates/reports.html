@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Reports</h2>
+<div class="card">
+  <p>{{ stats.identities }} identities · {{ stats.systems }} systems ·
+     {{ stats.active_grants }} active grants ·
+     {{ stats.sod_conflicts }} SoD conflicts ·
+     {{ stats.risk_counts.total }} risk flags ·
+     MFA coverage {{ stats.mfa_coverage_pct }}%</p>
+  <p>
+    <a class="btn" href="{{ url_for('report_markdown') }}">⬇ Markdown report</a>
+    <a class="btn" href="{{ url_for('report_grants_csv') }}">⬇ Grants CSV</a>
+    <a class="btn" href="{{ url_for('report_risks_csv') }}">⬇ Risk flags CSV</a>
+  </p>
+  <p class="sub">The Markdown report is audit-ready: summary, every risk
+  flag, SoD conflicts and campaign progress. CSV files open in Excel.</p>
+</div>
+<div class="card"><h2>Campaign history</h2>
+<table><tr><th>Campaign</th><th>Scope</th><th>Due</th><th>Status</th><th>Progress</th></tr>
+{% for c in stats.campaigns %}
+<tr><td><a href="{{ url_for('campaign_detail', campaign_id=c.id) }}">{{ c.name }}</a></td>
+    <td>{{ c.scope }}</td><td>{{ c.due_date }}</td><td>{{ c.status }}</td>
+    <td>{{ c.approved + c.revoked }}/{{ c.total }} ({{ c.pct }}%)</td></tr>
+{% else %}<tr><td colspan="5" class="sub">No campaigns yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

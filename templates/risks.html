@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Risk flags ({{ counts.total }})</h2>
+<div class="grid">
+  {% for kind, n in counts.by_type.items() %}
+  <div class="stat"><div class="num">{{ n }}</div><div class="lbl">{{ kind }}</div></div>
+  {% endfor %}
+</div>
+<div class="card">
+<table><tr><th>Severity</th><th>Type</th><th>Identity</th><th>Detail</th></tr>
+{% for r in risks %}
+<tr><td><span class="sev-{{ r.severity }}">{{ r.severity }}</span></td>
+    <td>{{ r.type }}</td><td>{{ r.identity }}</td><td>{{ r.detail }}</td></tr>
+{% else %}<tr><td colspan="4" class="pass">No risk flags. 🎉</td></tr>{% endfor %}
+</table></div>
+<p class="sub">Checks: dormant accounts (no login 90+ days with grants),
+privileged grants without MFA, expired grants still active, disabled users
+with grants, orphan grants, and SoD conflicts.</p>
+{% endblock %}

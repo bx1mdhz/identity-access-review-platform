@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ person.full_name }} <small class="sub">{{ person.username }}</small></h2>
+<div class="card">
+  <p><strong>Department:</strong> {{ person.department }} ·
+     <strong>Manager:</strong> {{ person.manager }} ·
+     <strong>Email:</strong> {{ person.email }}</p>
+  <p><strong>Status:</strong> {{ person.status }} ·
+     <strong>MFA:</strong> {{ 'enabled' if person.mfa_enabled else 'NOT enabled' }} ·
+     <strong>Last login:</strong> {{ person.last_login or 'never' }}</p>
+  <form class="inline" method="post" action="{{ url_for('identity_status', identity_id=person.id) }}">
+    <input type="hidden" name="status" value="{{ 'disabled' if person.status=='active' else 'active' }}">
+    <button type="submit">{{ 'Disable user' if person.status=='active' else 'Re-enable user' }}</button>
+  </form>
+  <form class="inline" method="post" action="{{ url_for('identity_mfa', identity_id=person.id) }}">
+    <button type="submit">Toggle MFA</button>
+  </form>
+</div>
+
+{% if conflicts %}
+<div class="card"><h2>⚠️ SoD conflicts</h2>
+<ul>{% for c in conflicts %}<li><span class="sev-{{ c.severity }}">{{ c.severity }}</span>
+  {{ c.rule }}: holds both <strong>{{ c.role_a }}</strong> and <strong>{{ c.role_b }}</strong></li>{% endfor %}</ul></div>
+{% endif %}
+{% if risks %}
+<div class="card"><h2>Risk flags for this user</h2>
+<ul>{% for r in risks %}<li><span class="sev-{{ r.severity }}">{{ r.severity }}</span> {{ r.type }} — {{ r.detail }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<div class="card"><h2>Grants</h2>
+<table><tr><th>System</th><th>Role</th><th>Privilege</th><th>Granted</th><th>Expiry</th><th>Status</th><th></th></tr>
+{% for g in grants %}
+<tr><td>{{ g.system_name }}</td><td>{{ g.role }}</td><td>{{ g.privilege }}</td>
+    <td>{{ g.granted_date }}</td>
+    <td>{{ g.expiry_date or '—' }}{% if g.expiry_date and g.expiry_date < today and g.status=='active' %} <span class="fail">EXPIRED</span>{% endif %}</td>
+    <td>{{ g.status }}</td>
+    <td>{% if g.status=='active' %}<form class="inline" method="post" action="{{ url_for('entitlement_revoke', grant_id=g.id) }}"><button class="danger" type="submit">Revoke</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="sub">No grants.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

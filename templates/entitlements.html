@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Entitlements / grants</h2>
+<form method="get" class="row">
+  <select name="status"><option value="">any status</option>
+    {% for s in ["active","revoked"] %}<option {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="privilege"><option value="">any privilege</option>
+    {% for p in privileges %}<option {% if privilege==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  <button type="submit">Filter</button>
+</form>
+<div class="card">
+<table><tr><th>Who</th><th>System</th><th>Role</th><th>Privilege</th><th>Granted</th><th>Expiry</th><th>Status</th><th></th></tr>
+{% for g in grants %}
+<tr><td>{% if g.username %}<a href="{{ url_for('identity_detail', identity_id=g.identity_id) }}">{{ g.full_name }}</a><br><span class="sub">{{ g.username }} · {{ g.department }}{% if g.identity_status=='disabled' %} · DISABLED{% endif %}</span>
+        {% else %}<span class="fail">{{ g.account_name }} (orphan)</span>{% endif %}</td>
+    <td>{{ g.system_name }}</td><td>{{ g.role }}</td><td>{{ g.privilege }}</td>
+    <td>{{ g.granted_date }}</td>
+    <td>{{ g.expiry_date or '—' }}{% if g.expiry_date and g.expiry_date < today and g.status=='active' %} <span class="fail">EXPIRED</span>{% endif %}</td>
+    <td>{{ g.status }}</td>
+    <td>{% if g.status=='active' %}<form class="inline" method="post" action="{{ url_for('entitlement_revoke', grant_id=g.id) }}"><button class="danger" type="submit">Revoke</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="sub">No grants match.</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>Add grant</h2>
+<form method="post">
+  <label>Identity (leave empty for an orphan account)
+    <select name="identity_id"><option value="">— orphan / service account —</option>
+    {% for p in people %}<option value="{{ p.id }}">{{ p.full_name }} ({{ p.username }})</option>{% endfor %}</select></label>
+  <label>Orphan account name <input type="text" name="account_name" placeholder="svc-backup"></label>
+  <label>System <select name="system_id">{% for s in systems %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+  <label>Role <input type="text" name="role" required placeholder="approve-payment"></label>
+  <label>Privilege <select name="privilege">{% for p in privileges %}<option>{{ p }}</option>{% endfor %}</select></label>
+  <label>Granted date <input type="date" name="granted_date"></label>
+  <label>Expiry date <input type="date" name="expiry_date"></label>
+  <label>Granted by <input type="text" name="granted_by"></label>
+  <button type="submit">Add grant</button>
+</form></div>
+{% endblock %}

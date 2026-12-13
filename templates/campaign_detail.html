@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ campaign.name }}</h2>
+<div class="card">
+  <p><strong>Scope:</strong> {{ campaign.scope }} ·
+     <strong>Due:</strong> {{ campaign.due_date }} ·
+     <strong>Status:</strong> {{ campaign.status }}</p>
+  <div class="progress"><div style="width: {{ progress.pct }}%"></div></div>
+  <p class="sub">{{ progress.approved }} approved · {{ progress.revoked }} revoked ·
+     {{ progress.pending }} pending of {{ progress.total }} ({{ progress.pct }}%)</p>
+  {% if campaign.status != 'completed' %}
+  <form method="post" action="{{ url_for('campaign_complete', campaign_id=campaign.id) }}">
+    <label><input type="checkbox" name="force"> Force complete with pending items</label>
+    <button type="submit">Complete campaign</button>
+  </form>
+  {% endif %}
+</div>
+<div class="card"><h2>Review items</h2>
+<table><tr><th>Who</th><th>System</th><th>Role</th><th>Privilege</th><th>Reviewer</th><th>Decision</th><th>Decide</th></tr>
+{% for i in items %}
+<tr><td>{% if i.username %}{{ i.full_name }}<br><span class="sub">{{ i.username }} · {{ i.department }}</span>
+        {% else %}<span class="fail">{{ i.account_name }} (orphan)</span>{% endif %}</td>
+    <td>{{ i.system_name }}</td><td>{{ i.role }}</td><td>{{ i.privilege }}</td>
+    <td>{{ i.reviewer }}</td>
+    <td>{% if i.decision=='approved' %}<span class="pass">approved</span>
+        {% elif i.decision=='revoked' %}<span class="fail">revoked</span>
+        {% else %}pending{% endif %}
+        {% if i.decided_at %}<br><span class="sub">{{ i.decided_at }} {{ i.comment }}</span>{% endif %}</td>
+    <td>{% if i.decision=='pending' and campaign.status!='completed' %}
+      <form method="post" action="{{ url_for('campaign_decide', campaign_id=campaign.id, item_id=i.id) }}">
+        <input type="text" name="reviewer" placeholder="Reviewer" value="{{ i.reviewer }}" style="width:130px">
+        <input type="text" name="comment" placeholder="Comment" style="width:130px">
+        <button type="submit" name="decision" value="approved">Approve</button>
+        <button class="danger" type="submit" name="decision" value="revoked">Revoke</button>
+      </form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="sub">No items in scope.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

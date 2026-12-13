@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Identities</h2>
+<form method="get" class="row">
+  <input type="text" name="q" placeholder="Search name / username / email" value="{{ q or '' }}" style="width:260px">
+  <select name="status"><option value="">any status</option>
+    {% for s in ["active","disabled"] %}<option {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="department"><option value="">any department</option>
+    {% for d in departments %}<option {% if department==d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+  <button type="submit">Filter</button>
+</form>
+<div class="card">
+<table><tr><th>User</th><th>Department</th><th>Manager</th><th>Status</th><th>MFA</th><th>Last login</th><th>Active grants</th></tr>
+{% for p in people %}
+<tr><td><a href="{{ url_for('identity_detail', identity_id=p.id) }}">{{ p.full_name }}</a><br><span class="sub">{{ p.username }} · {{ p.email }}</span></td>
+    <td>{{ p.department }}</td><td>{{ p.manager }}</td>
+    <td>{% if p.status=='active' %}<span class="pass">active</span>{% else %}<span class="fail">disabled</span>{% endif %}</td>
+    <td>{{ 'yes' if p.mfa_enabled else 'NO' }}</td>
+    <td>{{ p.last_login or 'never' }}</td>
+    <td>{{ grant_counts.get(p.id, 0) }}</td></tr>
+{% else %}<tr><td colspan="7" class="sub">No identities. Load DEMO data from the dashboard.</td></tr>{% endfor %}
+</table>
+</div>
+<div class="card">
+<h2>Add identity</h2>
+<form method="post">
+  <label>Username <input type="text" name="username" required></label>
+  <label>Full name <input type="text" name="full_name" required></label>
+  <label>Email <input type="text" name="email"></label>
+  <label>Department <input type="text" name="department"></label>
+  <label>Manager <input type="text" name="manager"></label>
+  <label>Status <select name="status"><option>active</option><option>disabled</option></select></label>
+  <label><input type="checkbox" name="mfa_enabled"> MFA enabled</label>
+  <label>Last login <input type="date" name="last_login"></label>
+  <button type="submit">Add identity</button>
+</form>
+</div>
+{% endblock %}

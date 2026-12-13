@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Identity &amp; Access Review Platform{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <nav class="row">
+    <a class="btn" href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a class="btn" href="{{ url_for('identity_list') }}">Identities</a>
+    <a class="btn" href="{{ url_for('system_list') }}">Systems</a>
+    <a class="btn" href="{{ url_for('entitlement_list') }}">Entitlements</a>
+    <a class="btn" href="{{ url_for('campaign_list') }}">Campaigns</a>
+    <a class="btn" href="{{ url_for('conflict_list') }}">SoD Conflicts</a>
+    <a class="btn" href="{{ url_for('risk_list') }}">Risk Flags</a>
+    <a class="btn" href="{{ url_for('reports_page') }}">Reports</a>
+  </nav>
+  <h1>🪪 Identity &amp; Access Review Platform <small>v1</small></h1>
+  <p class="warning"><strong>Defensive governance tool for your own organisation.</strong>
+  Review who has access to what in <strong>your own company</strong> only.
+  It never connects to or changes external systems.
+  All demo data is <strong>invented (DEMO)</strong> for the fictional
+  Atlas IT Services, Agadir — no real people, no real personal data.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>

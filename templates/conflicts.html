@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Segregation-of-duties conflicts</h2>
+<p class="sub">A rule says one person must never hold both roles at the same
+time — for example <code>create-vendor</code> + <code>approve-payment</code>.</p>
+<div class="card"><h2>Current conflicts ({{ conflicts|length }})</h2>
+<table><tr><th>Severity</th><th>Rule</th><th>User</th><th>Roles held</th></tr>
+{% for c in conflicts %}
+<tr><td><span class="sev-{{ c.severity }}">{{ c.severity }}</span></td>
+    <td>{{ c.rule }}<br><span class="sub">{{ c.description }}</span></td>
+    <td><a href="{{ url_for('identity_detail', identity_id=c.identity_id) }}">{{ c.full_name }}</a><br>
+        <span class="sub">{{ c.username }} · {{ c.department }}</span></td>
+    <td>{{ c.role_a }} + {{ c.role_b }}</td></tr>
+{% else %}<tr><td colspan="4" class="pass">No conflicts. 🎉</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>Rules</h2>
+<table><tr><th>Rule</th><th>Role A</th><th>Role B</th><th>Severity</th><th></th></tr>
+{% for r in rules %}
+<tr><td>{{ r.name }}</td><td>{{ r.role_a }}</td><td>{{ r.role_b }}</td>
+    <td><span class="sev-{{ r.severity }}">{{ r.severity }}</span></td>
+    <td><form class="inline" method="post" action="{{ url_for('conflict_delete', rule_id=r.id) }}">
+        <button class="danger" type="submit">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="sub">No rules yet.</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>Add rule</h2>
+<form method="post">
+  <label>Name <input type="text" name="name" required></label>
+  <label>Role A <input type="text" name="role_a" required></label>
+  <label>Role B <input type="text" name="role_b" required></label>
+  <label>Severity <select name="severity">{% for s in severities %}<option {% if s=='high' %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Description <input type="text" name="description"></label>
+  <button type="submit">Add rule</button>
+</form></div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard <small class="sub">{{ today }}</small></h2>
+<form method="post" action="{{ url_for('load_demo') }}">
+  <button type="submit">Load DEMO data (Atlas IT Services)</button>
+  <span class="sub">Replaces current data with the invented demo set.</span>
+</form>
+<div class="grid">
+  <div class="stat"><div class="num">{{ stats.identities }}</div><div class="lbl">Identities ({{ stats.active_identities }} active, {{ stats.disabled_identities }} disabled)</div></div>
+  <div class="stat"><div class="num">{{ stats.systems }}</div><div class="lbl">Systems / applications</div></div>
+  <div class="stat"><div class="num">{{ stats.active_grants }}</div><div class="lbl">Active grants ({{ stats.revoked_grants }} revoked)</div></div>
+  <div class="stat"><div class="num">{{ stats.privileged_grants }}</div><div class="lbl">Privileged / admin grants</div></div>
+  <div class="stat"><div class="num">{{ stats.orphan_grants }}</div><div class="lbl">Orphan grants (no owner)</div></div>
+  <div class="stat"><div class="num">{{ stats.mfa_coverage_pct }}%</div><div class="lbl">MFA coverage (active users)</div></div>
+  <div class="stat"><div class="num">{{ stats.sod_conflicts }}</div><div class="lbl">SoD conflicts ({{ stats.sod_rules }} rules)</div></div>
+  <div class="stat"><div class="num">{{ stats.risk_counts.total }}</div><div class="lbl">Risk flags ({{ stats.risk_counts.by_severity.critical }} critical)</div></div>
+  <div class="stat"><div class="num">{{ stats.pending_reviews }}</div><div class="lbl">Pending reviews ({{ stats.overdue_campaigns }} overdue campaigns)</div></div>
+</div>
+
+<div class="card">
+  <h2>Risk flags by type</h2>
+  {% for kind, n in stats.risk_counts.by_type.items() %}
+  <div class="bar-row"><span class="bar-label">{{ kind }}</span>
+    <span class="bar-track"><span class="bar-fill {% if n %}high{% endif %}" style="width: {{ [n * 12, 100]|min }}%"></span></span>
+    <span class="bar-value">{{ n }}</span></div>
+  {% endfor %}
+  <p><a href="{{ url_for('risk_list') }}">See all risk flags →</a></p>
+</div>
+
+<div class="card">
+  <h2>Review campaigns</h2>
+  {% if stats.campaigns %}
+  <table><tr><th>Campaign</th><th>Scope</th><th>Due</th><th>Status</th><th>Progress</th></tr>
+  {% for c in stats.campaigns %}
+  <tr><td><a href="{{ url_for('campaign_detail', campaign_id=c.id) }}">{{ c.name }}</a></td>
+      <td>{{ c.scope }}</td><td>{{ c.due_date }}{% if c.overdue %} <span class="fail">OVERDUE</span>{% endif %}</td>
+      <td>{{ c.status }}</td>
+      <td><div class="progress"><div style="width: {{ c.pct }}%"></div></div>
+          <span class="sub">{{ c.approved + c.revoked }}/{{ c.total }} ({{ c.pct }}%)</span></td></tr>
+  {% endfor %}</table>
+  {% else %}<p class="sub">No campaigns yet. Load the DEMO data or create one.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Recent activity</h2>
+  {% if audit %}
+  <table><tr><th>When</th><th>Action</th><th>Detail</th><th>Actor</th></tr>
+  {% for a in audit %}<tr><td>{{ a.created_at }}</td><td>{{ a.action }}</td><td>{{ a.detail }}</td><td>{{ a.actor }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="sub">Nothing yet.</p>{% endif %}
+</div>
+{% endblock %}
